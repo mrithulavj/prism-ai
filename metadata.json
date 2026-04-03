@@ -1,0 +1,5 @@
+{
+  "name": "AuditAI: UX & Accessibility Auditor",
+  "description": "A production-grade AI-powered tool for auditing UX and accessibility through conversational intake and Gemini-powered analysis.",
+  "requestFramePermissions": []
+}
