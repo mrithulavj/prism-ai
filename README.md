@@ -201,24 +201,6 @@ prism/
 
 **[TO BE VERIFIED]**: Confirm exact linting configuration and whether `npm run lint` runs TypeScript type checking.
 
-## Screenshots
-
-### Intake Form
-![Prism Intake Form](./docs/screenshots/intake-form.png)
-*User-friendly form for submitting product or website information.*
-
-### UX and Accessibility Audit Dashboard
-![UX Audit Dashboard](./docs/screenshots/ux-audit-dashboard.png)
-*Organized findings and recommendations for usability and accessibility.*
-
-### SEO and GEO Analysis Dashboard
-![SEO Dashboard](./docs/screenshots/seo-dashboard.png)
-*Search-intent coverage and AI-search visibility analysis.*
-
-### Conversion and Optimization Dashboard
-![Optimization Dashboard](./docs/screenshots/optimization-dashboard.png)
-*Conversion-focused copy improvements and implementation prompts.*
-
 ## Limitations
 
 Please be aware of the following limitations:
