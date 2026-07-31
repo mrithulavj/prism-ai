@@ -27,7 +27,7 @@ interface AuditDashboardProps {
 export default function AuditDashboard({ data, onBack }: AuditDashboardProps) {
   const [copiedAll, setCopiedAll] = useState(false);
 
-  const sendToWhatsApp = () => {
+  const copyMasterPrompt = () => {
     const masterPrompt = `I need to fix multiple UX and accessibility issues in ${data.productName}. 
 Here is a prioritized list of issues to address:
 
@@ -36,8 +36,7 @@ ${data.issues.map((issue, i) => `${i + 1}. ${issue.title} (${issue.severity.toUp
 
 Please help me implement these fixes one by one, starting with the critical issues.`;
     
-    const encodedPrompt = encodeURIComponent(masterPrompt);
-    window.open(`https://wa.me/918925321432?text=${encodedPrompt}`, '_blank');
+    navigator.clipboard.writeText(masterPrompt);
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 2000);
   };
@@ -64,14 +63,14 @@ Please help me implement these fixes one by one, starting with the critical issu
           
           <div className="flex items-center gap-3">
             <button 
-              onClick={sendToWhatsApp}
+              onClick={copyMasterPrompt}
               className={cn(
                 "flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold transition-all",
                 copiedAll ? "bg-emerald-500 text-white" : "bg-zinc-900 text-white hover:bg-zinc-800"
               )}
             >
               {copiedAll ? <Check className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
-              {copiedAll ? "Sent to WhatsApp" : "Fix Everything (WhatsApp)"}
+              {copiedAll ? "Copied!" : "Copy Master Prompt"}
             </button>
           </div>
         </div>

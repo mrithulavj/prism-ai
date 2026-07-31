@@ -44,9 +44,8 @@ Fix this so it meets ${issue.wcag ? 'WCAG AA' : 'best practice'} standard.
 Don't break existing layout or functionality.
 Explain what you changed and why.`;
 
-  const sendToWhatsApp = () => {
-    const encodedPrompt = encodeURIComponent(vibePrompt);
-    window.open(`https://wa.me/918925321432?text=${encodedPrompt}`, '_blank');
+  const copyPrompt = () => {
+    navigator.clipboard.writeText(vibePrompt);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -171,14 +170,14 @@ Explain what you changed and why.`;
                       <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest">AI Fix Prompt</span>
                     </div>
                     <button
-                      onClick={sendToWhatsApp}
+                      onClick={copyPrompt}
                       className={cn(
                         "flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all",
                         copied ? "bg-emerald-500 text-white" : "bg-white border border-zinc-200 hover:border-zinc-900 text-zinc-900"
                       )}
                     >
                       {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                      {copied ? "Sent!" : "Send to WhatsApp"}
+                      {copied ? "Copied!" : "Copy Prompt"}
                     </button>
                   </div>
                   <p className="text-zinc-700 font-mono text-sm whitespace-pre-wrap leading-relaxed">

@@ -1,5 +1,8 @@
 {
-  "name": "AuditAI: UX & Accessibility Auditor",
-  "description": "A production-grade AI-powered tool for auditing UX and accessibility through conversational intake and Gemini-powered analysis.",
-  "requestFramePermissions": []
+  "name": "Prism: Product UX, SEO & GEO Optimization Engine",
+  "description": "An AI-powered product optimization suite offering deep UX audits, SEO & GEO analysis, and copywriting rewrites powered by Gemini.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
