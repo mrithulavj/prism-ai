@@ -1,15 +1,7 @@
-import { GoogleGenAI } from "@google/genai";
+import { generateJson } from "./ai";
 import { SeoContext, SeoAuditData } from "../types";
 
-const API_KEY = process.env.GEMINI_API_KEY;
-
 export async function runSeoAudit(context: SeoContext): Promise<SeoAuditData> {
-  if (!API_KEY) {
-    throw new Error("GEMINI_API_KEY is not set. Please add it in the Secrets panel.");
-  }
-
-  const ai = new GoogleGenAI({ apiKey: API_KEY });
-
   const prompt = `
   You are a senior SEO strategist and AI Engine Optimization (AI EO) expert.
   Analyze the product described below and return ONLY a raw
@@ -70,25 +62,11 @@ export async function runSeoAudit(context: SeoContext): Promise<SeoAuditData> {
   }
   `;
 
-  try {
-    const response = await ai.models.generateContent({
-      model: "gemini-3.5-flash",
-      contents: prompt,
-    });
-
-    const text = response.text;
-    const cleanedText = text.replace(/```json|```/g, "").trim();
-    const result = JSON.parse(cleanedText) as SeoAuditData;
-    
-    // Ensure IDs and timestamps are set correctly
-    result.id = Math.random().toString(36).substring(2, 11);
-    result.timestamp = Date.now();
-    result.context = context;
-    result.type = 'seo';
-
-    return result;
-  } catch (error) {
-    console.error("Gemini SEO Audit Error:", error);
-    throw new Error("Failed to generate SEO audit. Please try again.");
-  }
+  const result = await generateJson<SeoAuditData>(prompt);
+  result.id = crypto.randomUUID();
+  result.timestamp = Date.now();
+  result.productName = context.productName;
+  result.context = context;
+  result.type = 'seo';
+  return result;
 }

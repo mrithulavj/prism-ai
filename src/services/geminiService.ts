@@ -1,15 +1,7 @@
-import { GoogleGenAI } from "@google/genai";
+import { generateJson } from "./ai";
 import { AuditContext, AuditData } from "../types";
 
-const API_KEY = process.env.GEMINI_API_KEY;
-
 export async function runAudit(context: AuditContext): Promise<AuditData> {
-  if (!API_KEY) {
-    throw new Error("GEMINI_API_KEY is not configured.");
-  }
-
-  const ai = new GoogleGenAI({ apiKey: API_KEY });
-  
   const prompt = `
   You are a senior UX researcher and accessibility auditor.
   Analyze the product described below and return ONLY a raw
@@ -71,35 +63,13 @@ export async function runAudit(context: AuditContext): Promise<AuditData> {
   Generate 10-15 issues minimum across at least 4 categories.
   `;
 
-  const parts: any[] = [{ text: prompt }];
-  
-  if (context.imageData) {
-    parts.push({
-      inlineData: {
-        mimeType: "image/jpeg",
-        data: context.imageData.split(',')[1] || context.imageData // Handle data URL or raw base64
-      }
-    });
-  }
-
-  const response = await ai.models.generateContent({
-    model: "gemini-3.5-flash",
-    contents: { parts },
-  });
-
-  const raw = response.text || "";
-  const cleaned = raw.replace(/```json|```/g, "").trim();
-  
-  try {
-    const data = JSON.parse(cleaned);
-    return {
-      ...data,
-      id: crypto.randomUUID(),
-      timestamp: Date.now(),
-      context
-    };
-  } catch (e) {
-    console.error("Failed to parse Gemini response:", raw);
-    throw new Error("Failed to generate a valid audit report. Please try again.");
-  }
+  const data = await generateJson<AuditData>(prompt, context.imageData);
+  return {
+    ...data,
+    type: 'ux',
+    productName: context.productName,
+    id: crypto.randomUUID(),
+    timestamp: Date.now(),
+    context
+  };
 }

@@ -173,7 +173,9 @@ prism/
 
 4. **Add your Gemini API key**
    ```env
-   VITE_GEMINI_API_KEY=your_gemini_api_key_here
+   GEMINI_API_KEY=your_gemini_api_key_here
+   # Optional backup when Gemini is busy or out of quota
+   OPENROUTER_API_KEY=
    ```
    Get your API key from [Google AI Studio](https://aistudio.google.com/apikey).
 
@@ -183,11 +185,12 @@ prism/
    ```
 
 6. **Open in browser**
-   Navigate to `http://localhost:5173` (or the URL shown in your terminal).
+   Navigate to `http://localhost:3000` (or the URL shown in your terminal).
 
 ### Notes on Environment Variables
 - Ensure `.env.local` is in `.gitignore` to prevent accidental exposure of API keys.
-- The variable name `VITE_GEMINI_API_KEY` is required for Vite to inject the key into the client bundle.
+- `vite.config.ts` injects these keys into the client bundle, so anyone using a deployed build can read them. Do not host a public build with your own keys.
+- If a Gemini model is busy or out of quota, Prism tries other Gemini models, then OpenRouter if configured. Free OpenRouter models may log prompts.
 - Do **not** commit `.env.local` to version control.
 
 ## Available Scripts

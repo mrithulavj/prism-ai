@@ -1,15 +1,7 @@
-import { GoogleGenAI } from "@google/genai";
+import { generateJson } from "./ai";
 import { OptimizationContext, AdvancedOptimizationData } from "../types";
 
-const API_KEY = process.env.GEMINI_API_KEY;
-
 export async function runDeepOptimization(context: OptimizationContext): Promise<AdvancedOptimizationData> {
-  if (!API_KEY) {
-    throw new Error("GEMINI_API_KEY is not set. Please add it in the Secrets panel.");
-  }
-
-  const ai = new GoogleGenAI({ apiKey: API_KEY });
-
   const prompt = `
 You are AuditAI's Advanced Optimization Engine.
 
@@ -236,42 +228,11 @@ No backticks.
 No extra text. Only raw JSON object.
 `;
 
-  try {
-    const response = await ai.models.generateContent({
-      model: "gemini-3.5-flash",
-      contents: prompt,
-    });
-
-    const text = response.text;
-    const cleanedText = text.replace(/```json|```/g, "").trim();
-    const result = JSON.parse(cleanedText) as AdvancedOptimizationData;
-    
-    // Validate and enrich results
-    result.id = Math.random().toString(36).substring(2, 11);
-    result.timestamp = Date.now();
-    result.context = context;
-    result.type = 'optimization';
-
-    return result;
-  } catch (error) {
-    console.error("Gemini Deep Optimization Error:", error);
-    // Let's fallback to gemini-3.5-flash if there are issues
-    try {
-      console.log("Retrying Deep Optimization with gemini-3.5-flash...");
-      const fallbackResponse = await ai.models.generateContent({
-        model: "gemini-3.5-flash",
-        contents: prompt,
-      });
-      const cleaned = fallbackResponse.text.replace(/```json|```/g, "").trim();
-      const result = JSON.parse(cleaned) as AdvancedOptimizationData;
-      result.id = Math.random().toString(36).substring(2, 11);
-      result.timestamp = Date.now();
-      result.context = context;
-      result.type = 'optimization';
-      return result;
-    } catch (fallbackError) {
-      console.error("Deep Optimization Fallback Error:", fallbackError);
-      throw new Error("Failed to generate advanced optimizations. Please check your inputs and try again.");
-    }
-  }
+  const result = await generateJson<AdvancedOptimizationData>(prompt);
+  result.id = crypto.randomUUID();
+  result.timestamp = Date.now();
+  result.productName = context.productName;
+  result.context = context;
+  result.type = 'optimization';
+  return result;
 }
