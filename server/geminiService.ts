@@ -1,5 +1,5 @@
-import { generateJson } from "./ai";
-import { AuditContext, AuditData } from "../types";
+import { generateJson } from "./ai.js";
+import type { AuditContext, AuditData } from "../src/types.js";
 
 export async function runAudit(context: AuditContext): Promise<AuditData> {
   const prompt = `
@@ -63,7 +63,7 @@ export async function runAudit(context: AuditContext): Promise<AuditData> {
   Generate 10-15 issues minimum across at least 4 categories.
   `;
 
-  const data = await generateJson<AuditData>(prompt, context.imageData);
+  const data = await generateJson<AuditData>(prompt, ["overallScore", "scores", "issues", "strengths", "quickWins", "priorityMatrix"], context.imageData);
   return {
     ...data,
     type: 'ux',

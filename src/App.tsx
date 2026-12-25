@@ -6,9 +6,7 @@ import LoadingScreen from './components/LoadingScreen';
 import AuditDashboard from './components/AuditDashboard';
 import SeoDashboard from './components/SeoDashboard';
 import OptimizationDashboard from './components/OptimizationDashboard';
-import { runAudit as runUxAudit } from './services/geminiService';
-import { runSeoAudit } from './services/seoService';
-import { runDeepOptimization } from './services/optimizationService';
+import { runUxAudit, runSeoAudit, runDeepOptimization } from './services/api';
 import { AuditContext, AuditData, SeoContext, SeoAuditData, OptimizationContext, AdvancedOptimizationData } from './types';
 import { cn } from './lib/utils';
 
@@ -17,26 +15,27 @@ const STORAGE_KEY = 'audit_ai_history';
 export default function App() {
   const [view, setView] = useState<'landing' | 'intake' | 'loading' | 'dashboard'>('landing');
   const [currentAudit, setCurrentAudit] = useState<AuditData | SeoAuditData | AdvancedOptimizationData | null>(null);
-  const [history, setHistory] = useState<(AuditData | SeoAuditData | AdvancedOptimizationData)[]>([]);
+  const [history, setHistory] = useState<(AuditData | SeoAuditData | AdvancedOptimizationData)[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    } catch (e) {
+      console.error("Failed to load history", e);
+      return [];
+    }
+  });
   const [loadingContext, setLoadingContext] = useState<AuditContext | SeoContext | OptimizationContext | null>(null);
   const [error, setError] = useState<string | null>(null);
 
 
-  // Load history
-  useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        setHistory(JSON.parse(saved));
-      } catch (e) {
-        console.error("Failed to load history", e);
-      }
-    }
-  }, []);
-
   // Save history
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+    // Screenshots would fill up localStorage within a few audits, so leave them out.
+    const slim = JSON.stringify(history, (key, value) => (key === 'imageData' ? undefined : value));
+    try {
+      localStorage.setItem(STORAGE_KEY, slim);
+    } catch (e) {
+      console.error("Failed to save history", e);
+    }
   }, [history]);
 
   const handleStartNew = () => {
@@ -136,7 +135,7 @@ export default function App() {
             <div className="flex flex-col lg:flex-row gap-16 items-start">
               <div className="flex-grow space-y-8 lg:max-w-2xl">
                 <div className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-100 rounded-full text-sm font-bold tracking-tight">
-                  <Sparkles className="w-4 h-4 text-amber-500 fill-amber-500" /> Powered by Gemini 2.5 Pro & Flash
+                  <Sparkles className="w-4 h-4 text-amber-500 fill-amber-500" /> Powered by Gemini Flash
                 </div>
                 
                 <h1 className="text-6xl lg:text-8xl font-black tracking-tighter leading-[0.9]">

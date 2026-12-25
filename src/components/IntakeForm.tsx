@@ -64,6 +64,20 @@ const OPTIMIZE_OPTIONS = [
   { id: 'both', label: 'Both', description: 'Comprehensive optimization' }
 ];
 
+// Vercel rejects requests over 4.5 MB, so scale screenshots down before sending.
+async function shrinkImage(file: File, maxSide = 1600): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.85);
+}
+
 export default function IntakeForm({ onSubmitUx, onSubmitSeo, onSubmitOptimization }: IntakeFormProps) {
   const [auditType, setAuditType] = useState<'ux' | 'seo' | 'optimization'>('ux');
   const [step, setStep] = useState(0);
@@ -158,14 +172,15 @@ export default function IntakeForm({ onSubmitUx, onSubmitSeo, onSubmitOptimizati
   };
 
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setUxData(prev => ({ ...prev, imageData: reader.result as string }));
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    try {
+      const imageData = await shrinkImage(file);
+      setUxData(prev => ({ ...prev, imageData }));
+    } catch (err) {
+      console.error(err);
+      alert("That image couldn't be read. Try a PNG or JPEG screenshot.");
     }
   };
 

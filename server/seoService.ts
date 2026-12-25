@@ -1,5 +1,5 @@
-import { generateJson } from "./ai";
-import { SeoContext, SeoAuditData } from "../types";
+import { generateJson } from "./ai.js";
+import type { SeoContext, SeoAuditData } from "../src/types.js";
 
 export async function runSeoAudit(context: SeoContext): Promise<SeoAuditData> {
   const prompt = `
@@ -62,7 +62,7 @@ export async function runSeoAudit(context: SeoContext): Promise<SeoAuditData> {
   }
   `;
 
-  const result = await generateJson<SeoAuditData>(prompt);
+  const result = await generateJson<SeoAuditData>(prompt, ["overallScore", "scores", "issues", "strengths", "quickWins", "priorityMatrix", "keywordAnalysis", "aiEoSignals", "competitorGaps"]);
   result.id = crypto.randomUUID();
   result.timestamp = Date.now();
   result.productName = context.productName;

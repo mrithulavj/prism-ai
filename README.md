@@ -97,13 +97,13 @@ flowchart LR
 
 ## Architecture
 
-Prism is a **frontend-first React application** that leverages Google Gemini for AI analysis. The architecture consists of three main layers:
+Prism is a **React application with one serverless function** that calls Google Gemini. The main layers:
 
 ### Frontend Layer (React Components)
 The user interface is built with React 19 and TypeScript, providing a responsive, interactive experience. Components handle the intake form, dashboard views, data visualization, and user interactions.
 
 ### Service Layer (Gemini Integration)
-Service modules (`geminiService.ts`, `seoService.ts`, `optimizationService.ts`) encapsulate API communication, prompt engineering, and response parsing. This layer abstracts the complexity of interacting with Gemini and normalizes AI-generated output.
+Server modules in `server/` (`geminiService.ts`, `seoService.ts`, `optimizationService.ts`) encapsulate API communication, prompt engineering, and response parsing. This layer abstracts the complexity of interacting with Gemini and normalizes AI-generated output.
 
 ### Type Definitions
 TypeScript types (`types.ts`) ensure type safety across components and services, reducing runtime errors and improving developer experience.
@@ -116,13 +116,15 @@ TypeScript types (`types.ts`) ensure type safety across components and services,
 5. Components parse and display results in dedicated dashboards.
 6. Users can view, filter, and export recommendations.
 
-**Note**: Prism is a client-side application with no backend server, database, or authentication layer. API communication is direct from the browser to Google Gemini.
+**Note**: The browser calls one serverless function (`api/audit.ts`), which builds the prompt and calls the AI provider. There is no database or authentication.
 
 ## Project Structure
 
 ```
 prism/
 ├── public/                          # Static assets (favicon, fonts, etc.)
+├── api/audit.ts                     # Serverless function (keeps API keys private)
+├── server/                          # Prompts, model fallback, response parsing
 ├── src/
 │   ├── components/                  # React UI components
 │   │   ├── IntakeForm.tsx          # User input form for product/URL info
@@ -131,10 +133,7 @@ prism/
 │   │   ├── OptimizationDashboard.tsx # Conversion and copy recommendations
 │   │   ├── IssueCard.tsx           # Reusable card component for findings
 │   │   └── LoadingScreen.tsx       # Loading state UI during analysis
-│   ├── services/                    # Gemini API integration layer
-│   │   ├── geminiService.ts        # Core Gemini API communication
-│   │   ├── seoService.ts           # SEO-specific prompt and parsing logic
-│   │   └── optimizationService.ts  # Conversion-specific prompt and parsing logic
+│   ├── services/api.ts             # Browser calls to /api/audit
 │   ├── types.ts                     # TypeScript interfaces and types
 │   ├── App.tsx                      # Root component and routing logic
 │   ├── main.tsx                     # Application entry point
@@ -189,9 +188,17 @@ prism/
 
 ### Notes on Environment Variables
 - Ensure `.env.local` is in `.gitignore` to prevent accidental exposure of API keys.
-- `vite.config.ts` injects these keys into the client bundle, so anyone using a deployed build can read them. Do not host a public build with your own keys.
+- The keys are read only by the server function in `api/audit.ts` and are never sent to the browser.
 - If a Gemini model is busy or out of quota, Prism tries other Gemini models, then OpenRouter if configured. Free OpenRouter models may log prompts.
 - Do **not** commit `.env.local` to version control.
+
+## Deploy to Vercel
+
+1. Import this repository at [vercel.com/new](https://vercel.com/new). The Vite preset is detected automatically.
+2. Add `GEMINI_API_KEY` (and optionally `OPENROUTER_API_KEY`) as environment variables.
+3. Deploy. After changing a variable, redeploy.
+
+To stay free, use a Gemini key from a Google Cloud project without billing enabled, and Vercel's Hobby plan (non-commercial use only). Anyone with the link can use your free quota; to limit that, add a rate limit rule for `/api/audit` in the Vercel Firewall.
 
 ## Available Scripts
 

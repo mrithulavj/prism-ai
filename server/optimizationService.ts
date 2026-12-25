@@ -1,5 +1,5 @@
-import { generateJson } from "./ai";
-import { OptimizationContext, AdvancedOptimizationData } from "../types";
+import { generateJson } from "./ai.js";
+import type { OptimizationContext, AdvancedOptimizationData } from "../src/types.js";
 
 export async function runDeepOptimization(context: OptimizationContext): Promise<AdvancedOptimizationData> {
   const prompt = `
@@ -228,7 +228,7 @@ No backticks.
 No extra text. Only raw JSON object.
 `;
 
-  const result = await generateJson<AdvancedOptimizationData>(prompt);
+  const result = await generateJson<AdvancedOptimizationData>(prompt, ["optimizationScore", "contentRewrites", "ctaOptimizations", "faqSuggestions", "entityGaps", "eeatImprovements", "seoEnhancements", "promptCoverageAnalysis"]);
   result.id = crypto.randomUUID();
   result.timestamp = Date.now();
   result.productName = context.productName;
